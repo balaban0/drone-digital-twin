@@ -36,7 +36,7 @@ https://github.com/user-attachments/assets/29c68ee8-d71c-4cee-96cc-a162dc0b7cdf
 
 **Detection.** The team's Task 3 pipeline (DINOv2 ViT-S/14 patch matching plus a KCF tracker, not included here) runs over each clip offline. It writes `data/detections/<flight>/detections_<clip>.json` as `{"video", "fps", "w", "h", "packets": [...]}`, with one packet per frame in the format of section 3 of [docs/protocol.md](docs/protocol.md) and `ts` in milliseconds from the start of the clip. In Unity, `VideoDetections` draws the boxes over the video and turns detection runs into clickable marks under the timeline.
 
-**Geolocation (optional, OBJECTS ON MAP button).** Each box centre is cast as a ray from the camera, using the logged position, gimbal pitch/yaw and the intrinsics in `config/cameras/`. The ray is intersected with the ground plane, and each object is pinned at the median of its hits. The focal length (1035 px, HFOV 85.7°) was estimated from a nadir flight: image speed = f · ground speed / height. It will be replaced by a checkerboard calibration.
+**Geolocation (optional, OBJECTS ON MAP button).** Each box centre is cast as a ray from the camera, using the logged position, gimbal pitch/yaw and the intrinsics in `config/cameras/`. The ray is intersected with the ground plane, and each object is pinned at the median of its hits. The focal length (1035 px, HFOV 85.7°) was estimated from a nadir flight: image speed = f · ground speed / height. It will be replaced by a checkerboard calibration: record the board in the same 1080p video mode, then run `python python/calibrate_camera.py calib.mp4 --cols 9 --rows 6`. This updates the config. Unity does not apply the lens distortion yet.
 
 **Live mode.** An Android app on DJI Mobile SDK 4.18 streams telemetry (UDP :5005) and 640×360 JPEG frames (:5006) from the phone on the remote controller. `python/live_detect_track.py` tracks the object and sends results to Unity (:5007). Packet formats are in [docs/protocol.md](docs/protocol.md).
 
@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/29c68ee8-d71c-4cee-96cc-a162dc0b7cdf
 
 ```
 unity/     Unity 6000.6.6f1 (URP) project, scene Assets/Scenes/DigitalTwin
-python/    live_detect_track.py, telemetry_sender.py
+python/    live_detect_track.py, telemetry_sender.py, calibrate_camera.py
 android/   DJI Mobile SDK 4.18 bridge app
 config/    camera intrinsics
 docs/      UDP packet formats
