@@ -13,7 +13,9 @@ android {
     defaultConfig {
         applicationId "com.example.twinbridge"
         minSdkVersion 23
-        targetSdkVersion 34
+        // 33, not 34: on Android 14 an app targeting 34 must flag runtime broadcast receivers and load only
+        // read-only dex files. MSDK 4.18 predates both rules and would crash at startup there.
+        targetSdkVersion 33
         multiDexEnabled true
         versionCode 1
         versionName "0.1"
